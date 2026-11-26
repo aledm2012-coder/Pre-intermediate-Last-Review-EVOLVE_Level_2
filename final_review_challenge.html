@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Review Challenge | A2–B1</title>
+<style>
+:root{--ink:#18244b;--purple:#7051b8;--bg:#fffaf3;--blue:#dceeff;--green:#e2f7df;--orange:#ffe8d3;--pink:#f2e5ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:auto;padding:20px}
+.hero{border-radius:24px;padding:24px;color:white;background:linear-gradient(120deg,#253e83,#7547a9);box-shadow:0 8px 25px #253e8322}
+.hero h1{font-size:clamp(1.7rem,5vw,2.7rem);margin:7px 0}
+.hero p{margin:5px 0 0}
+.eyebrow{font-size:.8rem;letter-spacing:.12em;font-weight:800;opacity:.85}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel{background:white;border:1px solid #e3e8f2;border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 4px 14px #18244b08}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:15px}
+.level{border:2px solid #dfe7f5;border-radius:18px;padding:16px;background:white;display:flex;flex-direction:column;min-height:205px}
+.level .emoji{font-size:2rem}
+.level h3{margin:7px 0}
+.level p{margin:0 0 12px;color:#55617e}
+.level button{margin-top:auto}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:800;background:var(--purple);color:white}
+.btn.alt{background:#e9edff;color:#253b7a}
+.btn.dark{background:#263d7c}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.meter{height:9px;border-radius:50px;background:#e8eaf2;overflow:hidden;margin:12px 0}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#6b50b2,#e6ad3f);transition:width .25s}
+.badge{display:inline-block;padding:5px 10px;border-radius:100px;background:#eee8ff;color:#583a91;font-size:.8rem;font-weight:800}
+.question{font-size:clamp(1.1rem,3vw,1.35rem);font-weight:800;line-height:1.45;margin:20px 0}
+.answers{display:grid;gap:10px}
+.answer{border:2px solid #dce3f1;border-radius:13px;padding:13px 14px;background:white;color:var(--ink);text-align:left;transition:.15s}
+.answer:hover:not(:disabled){background:#f4f6ff;border-color:#8b83d2;transform:translateY(-1px)}
+.answer.correct{background:#e1f7e7;border-color:#2c9b55}
+.answer.incorrect{background:#ffe6e6;border-color:#d64b4b}
+.feedback{padding:13px;border-radius:13px;margin-top:13px;line-height:1.5}
+.feedback.good{background:#e6f8e9}
+.feedback.bad{background:#fff0e8}
+.hidden{display:none!important}
+.small{font-size:.9rem;color:#65708a}
+.scorebig{font-size:2.2rem;font-weight:900}
+footer{text-align:center;color:#68728a;font-size:.85rem;padding:20px}
+@media(max-width:520px){.wrap{padding:12px}.hero{padding:18px}.panel{padding:14px}.row .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="eyebrow">🎮 EXAM PREPARATION · A2–B1</div>
+<h1>Final Review Challenge</h1>
+<p>Four levels. 20 questions. 100 points. Ready to beat the exam?</p>
+</header>
+
+<main>
+<section id="index" class="panel">
+<div class="row"><h2 style="margin:0">🗺️ Your mission</h2><span class="badge">5 points per correct answer</span></div>
+<p>Pick a level, answer the questions, and collect points. You can revisit completed levels, but your points are only awarded once for each question.</p>
+<div class="grid" id="levelCards"></div>
+<div class="panel" style="background:#f7f8fc">
+<div class="row"><strong>⭐ Total score</strong><span id="scoreText">0 / 100</span></div>
+<div class="meter"><div class="fill" id="totalFill"></div></div>
+<div id="completionText" class="small">Complete all four levels to unlock your final rank!</div>
+</div>
+</section>
+
+<section id="game" class="panel hidden">
+<div class="row">
+<span class="badge" id="levelLabel">Level</span>
+<div><strong>⭐ <span id="gameScore">0</span></strong></div>
+<button class="btn alt" id="homeBtn">← Index</button>
+</div>
+<div class="meter"><div class="fill" id="levelFill"></div></div>
+<div class="small" id="questionNumber"></div>
+<div class="question" id="questionText"></div>
+<div class="answers" id="answerList"></div>
+<div id="feedback" class="feedback hidden"></div>
+<div class="row" style="margin-top:14px">
+<button id="retryBtn" class="btn alt hidden">Try again ↻</button>
+<button id="nextBtn" class="btn hidden">Next question →</button>
+</div>
+</section>
+
+<section id="results" class="panel hidden">
+<div style="text-align:center">
+<div style="font-size:3.5rem">🏆</div>
+<h2>Challenge completed!</h2>
+<div class="scorebig" id="finalScore"></div>
+<h3 id="rankTitle"></h3>
+<p id="rankMessage"></p>
+</div>
+<div class="grid" id="levelResults"></div>
+<div class="row" style="margin-top:18px">
+<button class="btn" id="playAgain">Play again</button>
+<button class="btn alt" id="resultsHome">Back to index</button>
+</div>
+</section>
+</main>
+<footer>Made for English learners · Keep practicing, you’ve got this! 🌟</footer>
+</div>
+
+<script>
+const levels=[
+{title:"Comparative Adjectives",emoji:"⚖️",subtitle:"Battle of Comparisons",color:"#dceeff",questions:[
+{q:"A cheetah is ___ than a turtle.",a:["more fast","faster","the fastest"],c:1,e:"Fast is a short adjective. Add -er: faster than."},
+{q:"My new phone is ___ than my old phone.",a:["expensiver","the expensive","more expensive"],c:2,e:"For longer adjectives, use more + adjective + than."},
+{q:"This bag is ___ than that one. (heavy)",a:["heavyer","heavier","the heaviest"],c:1,e:"For adjectives ending in consonant + y, change y to i and add -er: heavier."},
+{q:"Choose the correct sentence.",a:["My sister is taller me.","My sister is more tall than me.","My sister is taller than me."],c:2,e:"Comparatives use than when comparing two people or things."},
+{q:"A bicycle is usually ___ than a car.",a:["cheaper","cheapest","more cheap"],c:0,e:"Cheap is a short adjective, so use cheaper."}
+]},
+{title:"Superlative Adjectives",emoji:"🏆",subtitle:"Find the best of the best!",color:"#e2f7df",questions:[
+{q:"Mount Everest is ___ mountain in the world.",a:["higher","the highest","highest than"],c:1,e:"Use the + superlative when comparing one item with the whole group."},
+{q:"This is ___ movie I've ever seen!",a:["the most exciting","more exciting","excitingest"],c:0,e:"Exciting is a long adjective: the most exciting."},
+{q:"Who is ___ student in your class?",a:["the goodest","better","the best"],c:2,e:"Good is irregular: good → better → the best."},
+{q:"Choose the correct sentence.",a:["It's the hottest day of the year.","It's hotter day of the year.","It's the most hot day of the year."],c:0,e:"Hot doubles the final consonant: hot → hottest."},
+{q:"My little brother is ___ person in my family.",a:["the youngest","younger","youngest than"],c:0,e:"Use the youngest to compare one person with the entire family."}
+]},
+{title:"Have to / Has to",emoji:"🎯",subtitle:"Rules, duties & responsibilities",color:"#ffe8d3",questions:[
+{q:"I ___ wear a uniform at school.",a:["has to","have to","having to"],c:1,e:"Use have to with I, you, we and they."},
+{q:"Sofia ___ study for her exam tonight.",a:["have to","has to","haves to"],c:1,e:"Use has to with he, she, it and singular names."},
+{q:"We ___ go to school tomorrow. It's a holiday!",a:["doesn't have to","don't have to","has to"],c:1,e:"Don't have to means it isn't necessary. Use don't with we."},
+{q:"He ___ use his phone during the exam.",a:["doesn't have to","don't have to","hasn't to"],c:0,e:"For a negative with he/she/it, use doesn't have to."},
+{q:"___ your sister have to cook dinner?",a:["Do","Does","Has"],c:1,e:"Questions with she start with Does + subject + have to."}
+]},
+{title:"Making Predictions",emoji:"🔮",subtitle:"Will, may & might",color:"#f2e5ff",questions:[
+{q:"I think it ___ rain tomorrow. The sky is very dark.",a:["will","has to","does"],c:0,e:"Will is used for predictions about the future."},
+{q:"I'm not sure, but we ___ go to the beach this weekend.",a:["have to","might","will definitely"],c:1,e:"Might expresses possibility or uncertainty."},
+{q:"She studied a lot. She ___ pass the exam!",a:["will","might not","has to"],c:0,e:"Will can express a confident prediction."},
+{q:"Take an umbrella. It ___ rain later.",a:["may","has to","is"],c:0,e:"May means something is possible: it may rain."},
+{q:"They ___ come to the party, but they're not sure.",a:["will definitely","have to","might"],c:2,e:"Might shows a possibility that is not certain."}
+]}
+];
+let score=0,levelIndex=0,qIndex=0,answered=false;
+const awarded=levels.map(l=>l.questions.map(()=>false));
+const done=levels.map(()=>false);
+const $=id=>document.getElementById(id);
+function renderIndex(){
+$("levelCards").innerHTML=levels.map((l,i)=>`<article class="level" style="border-color:${l.color}"><div class="emoji">${l.emoji}</div><h3>${l.title}</h3><p>${l.subtitle}</p><div class="small">${done[i]?"✅ Level completed":"5 questions · 25 points"}</div><button class="btn" onclick="startLevel(${i})">${done[i]?"Replay level":"Start level"} →</button></article>`).join("");
+$("scoreText").textContent=`${score} / 100`; $("totalFill").style.width=score+"%";
+$("completionText").textContent=done.every(Boolean)?"🎉 All levels complete! You unlocked your final rank!":`Levels completed: ${done.filter(Boolean).length} / 4`;
+}
+function show(id){["index","game","results"].forEach(s=>$(s).classList.toggle("hidden",s!==id));}
+window.startLevel=i=>{levelIndex=i;qIndex=0;show("game");renderQuestion()};
+function renderQuestion(){
+const l=levels[levelIndex],q=l.questions[qIndex];answered=false;
+$("levelLabel").textContent=`${l.emoji} ${l.title}`;
+$("gameScore").textContent=score;
+$("questionNumber").textContent=`Question ${qIndex+1} of ${l.questions.length}`;
+$("levelFill").style.width=(qIndex/l.questions.length*100)+"%";
+$("questionText").textContent=q.q;
+$("answerList").innerHTML=q.a.map((a,i)=>`<button class="answer" data-i="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join("");
+$("feedback").className="feedback hidden";$("feedback").textContent="";
+$("nextBtn").classList.add("hidden");$("retryBtn").classList.add("hidden");
+document.querySelectorAll(".answer").forEach(b=>b.addEventListener("click",()=>choose(+b.dataset.i)));
+}
+function choose(i){
+if(answered)return;const q=levels[levelIndex].questions[qIndex];answered=true;
+const buttons=[...document.querySelectorAll(".answer")];
+buttons.forEach(b=>b.disabled=true);
+if(i===q.c){
+buttons[i].classList.add("correct");
+if(!awarded[levelIndex][qIndex]){score+=5;awarded[levelIndex][qIndex]=true;}
+$("feedback").className="feedback good";$("feedback").innerHTML=`<strong>✅ Correct! +5 points</strong><br>${q.e}`;
+$("nextBtn").classList.remove("hidden");
+}else{
+buttons[i].classList.add("incorrect");buttons[q.c].classList.add("correct");
+$("feedback").className="feedback bad";$("feedback").innerHTML=`<strong>❌ Not quite.</strong> The correct answer is <strong>${q.a[q.c]}</strong>.<br>${q.e}`;
+$("retryBtn").classList.remove("hidden");
+}
+$("gameScore").textContent=score;renderIndex();
+}
+$("retryBtn").onclick=renderQuestion;
+$("nextBtn").onclick=()=>{
+if(qIndex<4){qIndex++;renderQuestion();}
+else{done[levelIndex]=true;renderIndex();if(done.every(Boolean))showResults();else show("index");}
+};
+$("homeBtn").onclick=()=>{show("index");renderIndex()};
+function showResults(){
+show("results");
+$("finalScore").textContent=`${score} / 100`;
+let title,msg;
+if(score>=90){title="🥇 Exam Champion!";msg="Outstanding! You’re ready to ace that exam."}
+else if(score>=70){title="🥈 Grammar Master!";msg="Great job! Review the few tricky points and you’ll be ready."}
+else if(score>=50){title="🥉 Grammar Rookie!";msg="Good progress! Review your explanations and try again."}
+else{title="💪 Keep practicing!";msg="Every mistake helps you learn. Replay the levels and build your confidence."}
+$("rankTitle").textContent=title;$("rankMessage").textContent=msg;
+$("levelResults").innerHTML=levels.map((l,i)=>`<div class="level"><h3>${l.emoji} ${l.title}</h3><p><strong>${awarded[i].filter(Boolean).length*5} / 25 points</strong></p><p>${awarded[i].filter(Boolean).length} / 5 correct on first try</p></div>`).join("");
+}
+$("playAgain").onclick=()=>{score=0;awarded.forEach(a=>a.fill(false));done.fill(false);renderIndex();show("index")};
+$("resultsHome").onclick=()=>{show("index");renderIndex()};
+renderIndex();
+</script>
+</body>
+</html>
